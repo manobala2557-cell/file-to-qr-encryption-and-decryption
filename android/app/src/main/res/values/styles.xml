@@ -1,0 +1,24 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <style name="AppTheme" parent="Theme.AppCompat.Light.DarkActionBar">
+        <item name="colorPrimary">#664930</item>
+        <item name="colorPrimaryDark">#4F3824</item>
+        <item name="colorAccent">#997E67</item>
+        <item name="android:statusBarColor">#664930</item>
+        <item name="android:navigationBarColor">#664930</item>
+        <item name="android:windowBackground">#F6F0EA</item>
+    </style>
+
+    <style name="AppTheme.NoActionBar" parent="Theme.AppCompat.Light.NoActionBar">
+        <item name="windowActionBar">false</item>
+        <item name="windowNoTitle">true</item>
+        <item name="android:statusBarColor">#664930</item>
+        <item name="android:navigationBarColor">#664930</item>
+        <item name="android:windowBackground">#F6F0EA</item>
+    </style>
+
+    <style name="AppTheme.NoActionBarLaunch" parent="Theme.SplashScreen">
+        <item name="android:background">#664930</item>
+        <item name="android:statusBarColor">#664930</item>
+    </style>
+</resources>

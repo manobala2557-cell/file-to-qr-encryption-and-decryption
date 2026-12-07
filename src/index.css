@@ -1,0 +1,731 @@
+:root {
+  /* Neutral Elegance Palette */
+  --ne-peach: #ffdbbb;
+  --ne-stone: #ccbeb1;
+  --ne-taupe: #997e67;
+  --ne-espresso: #664930;
+
+  /* Derived Tints & Utility Tones */
+  --ne-bg: #f6f0ea;
+  --ne-surface: #fffbf7;
+  --ne-surface-alt: #f0e7de;
+  --ne-espresso-dark: #4f3824;
+  --ne-taupe-dark: #826a55;
+  --ne-danger: #8c3f2f;
+  --ne-danger-dark: #703124;
+  --ne-shadow: 0 8px 24px rgba(102, 73, 48, 0.1);
+}
+
+* {
+  box-sizing: border-box;
+}
+
+html,
+body {
+  margin: 0;
+  padding: 0;
+  background-color: var(--ne-bg);
+  color: var(--ne-espresso);
+  font-family: "Inter", "Segoe UI", system-ui, -apple-system, sans-serif;
+  line-height: 1.45;
+  -webkit-font-smoothing: antialiased;
+}
+
+#root {
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  padding: 1.25rem 1rem 2.5rem;
+}
+
+/* App Shell & Header */
+.app,
+.app-shell,
+.container {
+  width: 100%;
+  max-width: 860px;
+  display: flex;
+  flex-direction: column;
+  gap: 1rem;
+}
+
+header,
+.app-header {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+  padding: 1rem 1.25rem;
+  background: var(--ne-espresso);
+  color: var(--ne-peach);
+  border-radius: 16px;
+  box-shadow: var(--ne-shadow);
+}
+
+header h1,
+.app-header h1 {
+  margin: 0;
+  font-size: 1.35rem;
+  letter-spacing: 0.02em;
+  color: var(--ne-peach);
+}
+
+header p,
+.app-header p {
+  margin: 0.15rem 0 0;
+  font-size: 0.85rem;
+  color: var(--ne-stone);
+}
+
+/* Navigation Tabs */
+.tabs,
+.tab-bar,
+nav {
+  display: flex;
+  gap: 0.5rem;
+  padding: 0.35rem;
+  background: var(--ne-stone);
+  border-radius: 12px;
+}
+
+.tab,
+.tab-btn,
+.tabs button,
+.tab-bar button,
+nav button {
+  flex: 1;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.45rem;
+  padding: 0.65rem 1rem;
+  border: none;
+  border-radius: 9px;
+  background: transparent;
+  color: var(--ne-espresso);
+  font-weight: 600;
+  font-size: 0.92rem;
+  cursor: pointer;
+  transition: background 0.18s ease, color 0.18s ease, box-shadow 0.18s ease;
+}
+
+.tab:hover,
+.tab-btn:hover,
+.tabs button:hover,
+.tab-bar button:hover,
+nav button:hover {
+  background: rgba(255, 219, 187, 0.55);
+}
+
+.tab.active,
+.tab-btn.active,
+.tabs button.active,
+.tab-bar button.active,
+nav button.active {
+  background: var(--ne-espresso);
+  color: var(--ne-peach);
+  box-shadow: 0 2px 8px rgba(102, 73, 48, 0.25);
+}
+
+/* Main Panel */
+.panel {
+  display: flex;
+  flex-direction: column;
+  gap: 1rem;
+  padding: 1.25rem;
+  background: var(--ne-surface);
+  border: 1.5px solid var(--ne-stone);
+  border-radius: 18px;
+  box-shadow: var(--ne-shadow);
+}
+
+/* File Dropzone */
+.dropzone {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 0.55rem;
+  padding: 1.6rem 1.25rem;
+  background: linear-gradient(135deg, rgba(255, 219, 187, 0.45), rgba(204, 190, 177, 0.3));
+  border: 2px dashed var(--ne-taupe);
+  border-radius: 14px;
+  color: var(--ne-espresso);
+  font-weight: 600;
+  text-align: center;
+  cursor: pointer;
+  transition: background 0.18s ease, border-color 0.18s ease, transform 0.12s ease;
+}
+
+.dropzone:hover {
+  background: rgba(255, 219, 187, 0.7);
+  border-color: var(--ne-espresso);
+}
+
+/* Controls & Buttons */
+.controls {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.6rem;
+}
+
+.btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.45rem;
+  padding: 0.6rem 0.95rem;
+  border-radius: 10px;
+  border: 1.5px solid var(--ne-stone);
+  background: var(--ne-surface-alt);
+  color: var(--ne-espresso);
+  font-weight: 600;
+  font-size: 0.88rem;
+  cursor: pointer;
+  transition: background 0.16s ease, border-color 0.16s ease, transform 0.1s ease;
+}
+
+.btn:hover:not(:disabled) {
+  background: var(--ne-peach);
+  border-color: var(--ne-taupe);
+}
+
+.btn:active:not(:disabled) {
+  transform: translateY(1px);
+}
+
+.btn:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+.btn.primary {
+  background: var(--ne-taupe);
+  border-color: var(--ne-taupe);
+  color: var(--ne-surface);
+}
+
+.btn.primary:hover:not(:disabled) {
+  background: var(--ne-taupe-dark);
+  border-color: var(--ne-taupe-dark);
+}
+
+.btn.success {
+  background: var(--ne-espresso);
+  border-color: var(--ne-espresso);
+  color: var(--ne-peach);
+}
+
+.btn.success:hover:not(:disabled) {
+  background: var(--ne-espresso-dark);
+  border-color: var(--ne-espresso-dark);
+}
+
+.btn.danger {
+  background: var(--ne-danger);
+  border-color: var(--ne-danger);
+  color: var(--ne-peach);
+}
+
+.btn.danger:hover:not(:disabled) {
+  background: var(--ne-danger-dark);
+  border-color: var(--ne-danger-dark);
+}
+
+/* Cards & Metadata */
+.progress-card {
+  display: flex;
+  flex-direction: column;
+  gap: 0.6rem;
+  padding: 0.95rem 1.05rem;
+  background: var(--ne-surface-alt);
+  border: 1.5px solid var(--ne-stone);
+  border-radius: 14px;
+  color: var(--ne-espresso);
+}
+
+.meta-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem 1rem;
+  font-size: 0.88rem;
+  color: var(--ne-espresso);
+}
+
+.meta-row span {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+}
+
+/* Progress Bar */
+.progress-track {
+  width: 100%;
+  height: 11px;
+  background: var(--ne-stone);
+  border-radius: 999px;
+  overflow: hidden;
+}
+
+.progress-fill {
+  height: 100%;
+  background: linear-gradient(90deg, var(--ne-taupe), var(--ne-espresso));
+  border-radius: 999px;
+  transition: width 0.2s ease;
+}
+
+/* Banners */
+.warning-banner {
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
+  padding: 0.75rem 1rem;
+  background: var(--ne-peach);
+  border: 1.5px solid var(--ne-taupe);
+  border-radius: 12px;
+  color: var(--ne-espresso);
+  font-size: 0.88rem;
+  font-weight: 500;
+}
+
+/* QR Stage (Pure white quiet zone preserved for reliable scanning) */
+.qr-stage {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.9rem;
+  padding: 1.1rem;
+  background: var(--ne-surface-alt);
+  border: 1.5px solid var(--ne-stone);
+  border-radius: 16px;
+}
+
+.qr-box {
+  padding: 14px;
+  background: #ffffff;
+  border: 2px solid var(--ne-stone);
+  border-radius: 14px;
+  box-shadow: 0 4px 14px rgba(102, 73, 48, 0.12);
+}
+
+/* Video & Camera Preview */
+.preview-box {
+  width: 100%;
+  display: flex;
+  justify-content: center;
+  background: var(--ne-espresso-dark);
+  border: 2px solid var(--ne-stone);
+  border-radius: 14px;
+  overflow: hidden;
+}
+
+.preview-box.hidden {
+  display: none;
+}
+
+.preview-box video {
+  width: 100%;
+  max-height: 440px;
+  object-fit: contain;
+  display: block;
+}
+
+/* Download / Save Box */
+.download-box {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+  padding: 0.85rem 1rem;
+  background: var(--ne-peach);
+  border: 1.5px solid var(--ne-taupe);
+  border-radius: 12px;
+  color: var(--ne-espresso);
+}
+
+/* Sliders & Text/Password Inputs */
+.slider-label {
+  display: inline-flex;
+  flex-direction: column;
+  gap: 0.25rem;
+  font-size: 0.82rem;
+  font-weight: 600;
+  color: var(--ne-espresso);
+  min-width: 155px;
+}
+
+input[type="range"] {
+  accent-color: var(--ne-espresso);
+  cursor: pointer;
+}
+
+.text-input,
+input[type="text"],
+input[type="password"] {
+  width: 100%;
+  padding: 0.65rem 0.9rem;
+  border: 1.5px solid var(--ne-taupe);
+  border-radius: 10px;
+  background: var(--ne-surface);
+  color: var(--ne-espresso);
+  font-size: 0.92rem;
+  font-weight: 500;
+  outline: none;
+  transition: border-color 0.15s ease, box-shadow 0.15s ease;
+}
+
+.text-input:focus,
+input[type="text"]:focus,
+input[type="password"]:focus {
+  border-color: var(--ne-espresso);
+  box-shadow: 0 0 0 3px rgba(255, 219, 187, 0.75);
+}
+
+.text-input::placeholder,
+input[type="text"]::placeholder,
+input[type="password"]::placeholder {
+  color: var(--ne-taupe);
+}
+
+/* Subtle custom scrollbar */
+::-webkit-scrollbar {
+  width: 8px;
+  height: 8px;
+}
+
+::-webkit-scrollbar-track {
+  background: var(--ne-bg);
+}
+
+::-webkit-scrollbar-thumb {
+  background: var(--ne-stone);
+  border-radius: 999px;
+}
+
+::-webkit-scrollbar-thumb:hover {
+  background: var(--ne-taupe);
+}
+
+/* Method Guide & Project Limitations */
+.limits-panel {
+  gap: 0.85rem;
+}
+
+.limits-header {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+}
+
+.limits-title {
+  display: flex;
+  align-items: flex-start;
+  gap: 0.55rem;
+  color: var(--ne-espresso);
+}
+
+.limits-subtitle {
+  font-size: 0.82rem;
+  color: var(--ne-taupe-dark);
+  margin-top: 0.1rem;
+}
+
+.limits-table-wrap {
+  width: 100%;
+  overflow-x: auto;
+  border: 1.5px solid var(--ne-stone);
+  border-radius: 12px;
+  background: var(--ne-surface);
+}
+
+.limits-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 0.83rem;
+  text-align: left;
+  min-width: 540px;
+}
+
+.limits-table th {
+  background: var(--ne-espresso);
+  color: var(--ne-peach);
+  padding: 0.6rem 0.75rem;
+  font-weight: 600;
+}
+
+.limits-table td {
+  padding: 0.58rem 0.75rem;
+  border-top: 1px solid var(--ne-stone);
+  color: var(--ne-espresso);
+  vertical-align: top;
+}
+
+.limits-table tbody tr:nth-child(even) {
+  background: var(--ne-surface-alt);
+}
+
+.limits-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+  gap: 0.7rem;
+}
+
+.limit-item {
+  padding: 0.8rem 0.9rem;
+  background: var(--ne-surface-alt);
+  border: 1.5px solid var(--ne-stone);
+  border-radius: 12px;
+  color: var(--ne-espresso);
+}
+
+.limit-item-head {
+  display: flex;
+  align-items: center;
+  gap: 0.45rem;
+  font-size: 0.86rem;
+  margin-bottom: 0.35rem;
+  color: var(--ne-espresso);
+}
+
+.limit-item p {
+  margin: 0;
+  font-size: 0.81rem;
+  line-height: 1.45;
+  color: var(--ne-espresso-dark);
+}
+
+/* =========================================================================
+   Animated Launch Splash Screen (Neutral Elegance)
+   ========================================================================= */
+.splash-overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 9999;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: radial-gradient(circle at 50% 40%, #7a583b 0%, #664930 55%, #4f3824 100%);
+  color: var(--ne-peach);
+  cursor: pointer;
+  opacity: 1;
+  transition: opacity 0.42s ease, transform 0.42s ease, visibility 0.42s ease;
+}
+
+.splash-overlay.splash-exit {
+  opacity: 0;
+  transform: scale(1.03);
+  pointer-events: none;
+  visibility: hidden;
+}
+
+.splash-card {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 1.35rem;
+  padding: 2rem;
+  text-align: center;
+}
+
+.splash-logo-wrap {
+  position: relative;
+  width: 148px;
+  height: 148px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  animation: splashLogoPop 0.65s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+}
+
+.splash-ring {
+  position: absolute;
+  inset: 0;
+  border-radius: 32px;
+  border: 1.5px solid rgba(255, 219, 187, 0.45);
+  pointer-events: none;
+}
+
+.splash-ring-outer {
+  animation: splashPulse 1.8s ease-out infinite;
+}
+
+.splash-ring-inner {
+  inset: -6px;
+  border-radius: 36px;
+  border-color: rgba(204, 190, 177, 0.25);
+  animation: splashPulse 1.8s ease-out 0.45s infinite;
+}
+
+.splash-logo-frame {
+  position: relative;
+  width: 126px;
+  height: 126px;
+  border-radius: 26px;
+  overflow: hidden;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: var(--ne-espresso);
+  border: 2px solid rgba(255, 219, 187, 0.55);
+  box-shadow: 0 18px 40px rgba(34, 22, 12, 0.45);
+  animation: splashFloat 2.4s ease-in-out infinite;
+}
+
+.splash-logo-img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+}
+
+/* Subtle QR laser scan sweep across the logo */
+.splash-scan-beam {
+  position: absolute;
+  left: 0;
+  right: 0;
+  height: 28%;
+  top: -30%;
+  background: linear-gradient(
+    to bottom,
+    rgba(255, 219, 187, 0) 0%,
+    rgba(255, 219, 187, 0.32) 75%,
+    rgba(255, 219, 187, 0.78) 100%
+  );
+  border-bottom: 2px solid var(--ne-peach);
+  animation: splashScanSweep 1.35s ease-in-out infinite;
+}
+
+.splash-text {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.3rem;
+  animation: splashFadeUp 0.65s ease 0.15s both;
+}
+
+.splash-title {
+  margin: 0;
+  font-size: 1.9rem;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  color: var(--ne-peach);
+}
+
+.splash-subtitle {
+  margin: 0;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+  font-size: 0.86rem;
+  font-weight: 500;
+  color: var(--ne-stone);
+}
+
+.splash-loader-track {
+  width: 210px;
+  height: 6px;
+  border-radius: 999px;
+  background: rgba(204, 190, 177, 0.22);
+  overflow: hidden;
+  border: 1px solid rgba(255, 219, 187, 0.2);
+  animation: splashFadeUp 0.55s ease 0.25s both;
+}
+
+.splash-loader-fill {
+  height: 100%;
+  width: 0%;
+  border-radius: 999px;
+  background: linear-gradient(90deg, var(--ne-taupe), var(--ne-peach));
+  animation: splashProgressFill 2.5s cubic-bezier(0.4, 0, 0.2, 1) forwards;
+}
+
+@keyframes splashLogoPop {
+  0% {
+    opacity: 0;
+    transform: scale(0.76) translateY(10px);
+  }
+  100% {
+    opacity: 1;
+    transform: scale(1) translateY(0);
+  }
+}
+
+@keyframes splashFloat {
+  0%,
+  100% {
+    transform: translateY(0);
+  }
+  50% {
+    transform: translateY(-4px);
+  }
+}
+
+@keyframes splashPulse {
+  0% {
+    opacity: 0.7;
+    transform: scale(0.92);
+  }
+  100% {
+    opacity: 0;
+    transform: scale(1.22);
+  }
+}
+
+@keyframes splashScanSweep {
+  0% {
+    top: -32%;
+    opacity: 0;
+  }
+  15% {
+    opacity: 1;
+  }
+  85% {
+    opacity: 1;
+  }
+  100% {
+    top: 102%;
+    opacity: 0;
+  }
+}
+
+@keyframes splashFadeUp {
+  0% {
+    opacity: 0;
+    transform: translateY(10px);
+  }
+  100% {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@keyframes splashProgressFill {
+  0% {
+    width: 0%;
+  }
+  65% {
+    width: 78%;
+  }
+  100% {
+    width: 100%;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .splash-ring,
+  .splash-logo-frame,
+  .splash-scan-beam {
+    animation: none;
+  }
+  .splash-scan-beam {
+    display: none;
+  }
+}

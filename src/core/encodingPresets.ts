@@ -1,0 +1,693 @@
+import {
+  CodecPreference,
+  CompressionPolicy,
+  EncodingPriority,
+  FileCategory,
+  QrColorMode,
+  QrEcLevel,
+  TransferMethod,
+  VideoSizeMode,
+} from "../types/protocol";
+
+export interface DetectedFileProfile {
+  category: FileCategory;
+  label: string;
+  extension: string;
+  sizeBytes: number;
+  isTiny: boolean;
+  isLarge: boolean;
+  reason: string;
+}
+
+export interface EncodingPreset {
+  id: string;
+  name: string;
+  tagline: string;
+  category: FileCategory;
+  transferMethod: TransferMethod;
+  priority: EncodingPriority;
+  compression: CompressionPolicy;
+  colorMode: QrColorMode;
+  gridSize: 1 | 2;
+  sizeMode: VideoSizeMode;
+  ecLevel: QrEcLevel;
+  codecPreference: CodecPreference;
+  fps: number;
+  redundancyPct: number;
+  chunkSize: number;
+  keyFrameInterval: number;
+  pxPerMod: number;
+  bitrateScale: number;
+}
+
+const COMPRESSED_MEDIA_EXTS = new Set([
+  "mp4", "mkv", "webm", "mov", "avi", "m4v", "3gp", "flv",
+  "jpg", "jpeg", "png", "webp", "gif", "avif", "heic", "heif", "jxl",
+  "zip", "rar", "7z", "gz", "tgz", "bz2", "xz", "zst", "lz4", "apk", "aab", "jar", "ipa",
+  "mp3", "aac", "ogg", "opus", "m4a", "flac", "wma",
+  "pdf", "docx", "xlsx", "pptx", "odt", "ods", "odp", "epub",
+]);
+
+const COMPRESSIBLE_EXTS = new Set([
+  "txt", "md", "csv", "tsv", "json", "jsonl", "xml", "yaml", "yml", "toml", "ini", "cfg", "env",
+  "html", "htm", "css", "scss", "js", "jsx", "ts", "tsx", "mjs", "cjs",
+  "py", "java", "kt", "c", "h", "cpp", "hpp", "cs", "go", "rs", "rb", "php", "sh", "bat", "ps1",
+  "sql", "log", "svg", "rtf", "tex", "srt", "vtt",
+  "bmp", "tiff", "tif", "ppm", "pgm", "wav", "aiff", "raw", "pcm", "obj", "stl", "ply",
+]);
+
+export function detectFileProfile(file: File): DetectedFileProfile {
+  const dot = file.name.lastIndexOf(".");
+  const ext = dot >= 0 ? file.name.slice(dot + 1).toLowerCase() : "";
+  const mime = (file.type || "").toLowerCase();
+  const isTiny = file.size <= 4 * 1024;
+  const isLarge = file.size >= 10 * 1024 * 1024;
+
+  if (
+    COMPRESSIBLE_EXTS.has(ext) ||
+    mime.startsWith("text/") ||
+    mime.includes("json") ||
+    mime.includes("xml") ||
+    mime.includes("javascript") ||
+    mime.includes("svg")
+  ) {
+    return {
+      category: "compressible",
+      label: "Compressible Text / Data / Raw",
+      extension: ext ? `.${ext}` : "text",
+      sizeBytes: file.size,
+      isTiny,
+      isLarge,
+      reason: "High redundancy detected — Level-9 Deflate will shrink the video significantly before QR encoding.",
+    };
+  }
+
+  if (
+    COMPRESSED_MEDIA_EXTS.has(ext) ||
+    mime.startsWith("video/") ||
+    mime.startsWith("image/") ||
+    mime.startsWith("audio/") ||
+    mime.includes("zip") ||
+    mime.includes("pdf") ||
+    mime.includes("compressed")
+  ) {
+    return {
+      category: "compressed-media",
+      label: "Already-Compressed Media / Archive",
+      extension: ext ? `.${ext}` : "media",
+      sizeBytes: file.size,
+      isTiny,
+      isLarge,
+      reason: "Already compressed format — skipping Deflate saves CPU and focuses purely on video codec efficiency.",
+    };
+  }
+
+  return {
+    category: "binary-app",
+    label: "Binary / App / General File",
+    extension: ext ? `.${ext}` : "raw binary",
+    sizeBytes: file.size,
+    isTiny,
+    isLarge,
+    reason: "Mixed-entropy binary — adaptive Deflate compresses if helpful and falls back to raw if not.",
+  };
+}
+
+function makeKey(
+  category: FileCategory,
+  transferMethod: TransferMethod,
+  priority: EncodingPriority
+): string {
+  return `${category}__${transferMethod}__${priority}`;
+}
+
+const ALL_PRESETS: EncodingPreset[] = [
+  // =========================================================================
+  // 1. COMPRESSIBLE FILES (Text, Code, JSON, CSV, Logs, Raw WAV/BMP/SVG)
+  // =========================================================================
+  {
+    id: makeKey("compressible", "video-file", "smallest"),
+    name: "Hyper-Compact Text Archive",
+    tagline: "Max Level-9 Deflate + AV1/VP9 + RGB 3x 2x2 for the smallest possible MP4.",
+    category: "compressible",
+    transferMethod: "video-file",
+    priority: "smallest",
+    compression: "max",
+    colorMode: "rgb",
+    gridSize: 2,
+    sizeMode: "compact",
+    ecLevel: "L",
+    codecPreference: "av1",
+    fps: 15,
+    redundancyPct: 5,
+    chunkSize: 2200,
+    keyFrameInterval: 90,
+    pxPerMod: 4,
+    bitrateScale: 0.78,
+  },
+  {
+    id: makeKey("compressible", "video-file", "balanced"),
+    name: "Smart Document Video",
+    tagline: "Level-9 Deflate + RGB 3x 2x2 with fast VP9/H.264 encode and 10% LT safety.",
+    category: "compressible",
+    transferMethod: "video-file",
+    priority: "balanced",
+    compression: "max",
+    colorMode: "rgb",
+    gridSize: 2,
+    sizeMode: "compact",
+    ecLevel: "L",
+    codecPreference: "vp9",
+    fps: 12,
+    redundancyPct: 10,
+    chunkSize: 1800,
+    keyFrameInterval: 45,
+    pxPerMod: 4,
+    bitrateScale: 1.0,
+  },
+  {
+    id: makeKey("compressible", "video-file", "high-quality"),
+    name: "Crystal Document Master",
+    tagline: "Zero color bleed (B&W Clarity), EC Level M self-repair, H.264 High, and crisp 5px modules.",
+    category: "compressible",
+    transferMethod: "video-file",
+    priority: "high-quality",
+    compression: "max",
+    colorMode: "bw",
+    gridSize: 2,
+    sizeMode: "clarity",
+    ecLevel: "M",
+    codecPreference: "h264",
+    fps: 10,
+    redundancyPct: 15,
+    chunkSize: 1400,
+    keyFrameInterval: 15,
+    pxPerMod: 5,
+    bitrateScale: 1.45,
+  },
+  {
+    id: makeKey("compressible", "screen-scan", "smallest"),
+    name: "Compact Text Screen Stream",
+    tagline: "Level-9 Deflate + RGB 3x 2x2 tuned for compact videos played during screen capture.",
+    category: "compressible",
+    transferMethod: "screen-scan",
+    priority: "smallest",
+    compression: "max",
+    colorMode: "rgb",
+    gridSize: 2,
+    sizeMode: "compact",
+    ecLevel: "L",
+    codecPreference: "vp9",
+    fps: 10,
+    redundancyPct: 20,
+    chunkSize: 1800,
+    keyFrameInterval: 30,
+    pxPerMod: 4,
+    bitrateScale: 0.9,
+  },
+  {
+    id: makeKey("compressible", "screen-scan", "balanced"),
+    name: "Reliable Text Screen Stream",
+    tagline: "Smooth 8 FPS RGB 3x 2x2 Clarity with 25% LT parity to absorb dropped screen frames.",
+    category: "compressible",
+    transferMethod: "screen-scan",
+    priority: "balanced",
+    compression: "max",
+    colorMode: "rgb",
+    gridSize: 2,
+    sizeMode: "clarity",
+    ecLevel: "L",
+    codecPreference: "h264",
+    fps: 8,
+    redundancyPct: 25,
+    chunkSize: 1600,
+    keyFrameInterval: 20,
+    pxPerMod: 4,
+    bitrateScale: 1.15,
+  },
+  {
+    id: makeKey("compressible", "screen-scan", "high-quality"),
+    name: "Lossless-Edge Screen Master",
+    tagline: "High-contrast B&W 2x2 Clarity, EC Level M, slow 6 FPS, and 30% LT parity for tricky displays.",
+    category: "compressible",
+    transferMethod: "screen-scan",
+    priority: "high-quality",
+    compression: "max",
+    colorMode: "bw",
+    gridSize: 2,
+    sizeMode: "clarity",
+    ecLevel: "M",
+    codecPreference: "h264",
+    fps: 6,
+    redundancyPct: 30,
+    chunkSize: 1200,
+    keyFrameInterval: 15,
+    pxPerMod: 5,
+    bitrateScale: 1.5,
+  },
+  {
+    id: makeKey("compressible", "camera-scan", "smallest"),
+    name: "Fast Text Camera Burst",
+    tagline: "Single B&W QR with Level-9 Deflate and tight density for quick camera transfers.",
+    category: "compressible",
+    transferMethod: "camera-scan",
+    priority: "smallest",
+    compression: "max",
+    colorMode: "bw",
+    gridSize: 1,
+    sizeMode: "compact",
+    ecLevel: "L",
+    codecPreference: "h264",
+    fps: 8,
+    redundancyPct: 20,
+    chunkSize: 1400,
+    keyFrameInterval: 20,
+    pxPerMod: 4,
+    bitrateScale: 0.9,
+  },
+  {
+    id: makeKey("compressible", "camera-scan", "balanced"),
+    name: "Everyday Text Camera Scan",
+    tagline: "Balanced 1x1 B&W Clarity with EC Level M and 6 FPS for steady phone scanning.",
+    category: "compressible",
+    transferMethod: "camera-scan",
+    priority: "balanced",
+    compression: "max",
+    colorMode: "bw",
+    gridSize: 1,
+    sizeMode: "clarity",
+    ecLevel: "M",
+    codecPreference: "h264",
+    fps: 6,
+    redundancyPct: 25,
+    chunkSize: 1000,
+    keyFrameInterval: 15,
+    pxPerMod: 5,
+    bitrateScale: 1.15,
+  },
+  {
+    id: makeKey("compressible", "camera-scan", "high-quality"),
+    name: "Ultra-Safe Optical Camera",
+    tagline: "Large 6px modules, EC Level Q (25% repair), slow 4 FPS, and 35% LT parity for glare/blur.",
+    category: "compressible",
+    transferMethod: "camera-scan",
+    priority: "high-quality",
+    compression: "max",
+    colorMode: "bw",
+    gridSize: 1,
+    sizeMode: "clarity",
+    ecLevel: "Q",
+    codecPreference: "h264",
+    fps: 4,
+    redundancyPct: 35,
+    chunkSize: 700,
+    keyFrameInterval: 10,
+    pxPerMod: 6,
+    bitrateScale: 1.5,
+  },
+
+  // =========================================================================
+  // 2. ALREADY-COMPRESSED MEDIA & ARCHIVES (MP4, JPG, PNG, PDF, ZIP, APK)
+  // =========================================================================
+  {
+    id: makeKey("compressed-media", "video-file", "smallest"),
+    name: "Max-Density Media Vault",
+    tagline: "Zero Deflate overhead + AV1/VP9 + RGB 3x 2x2 at 2400 chars/QR for minimal MP4 bloat.",
+    category: "compressed-media",
+    transferMethod: "video-file",
+    priority: "smallest",
+    compression: "none",
+    colorMode: "rgb",
+    gridSize: 2,
+    sizeMode: "compact",
+    ecLevel: "L",
+    codecPreference: "av1",
+    fps: 15,
+    redundancyPct: 5,
+    chunkSize: 2400,
+    keyFrameInterval: 100,
+    pxPerMod: 4,
+    bitrateScale: 0.78,
+  },
+  {
+    id: makeKey("compressed-media", "video-file", "balanced"),
+    name: "Standard Media Container",
+    tagline: "Raw fast-path + RGB 3x 2x2 + VP9/H.264 balancing compact size and rapid decoding.",
+    category: "compressed-media",
+    transferMethod: "video-file",
+    priority: "balanced",
+    compression: "none",
+    colorMode: "rgb",
+    gridSize: 2,
+    sizeMode: "compact",
+    ecLevel: "L",
+    codecPreference: "vp9",
+    fps: 12,
+    redundancyPct: 10,
+    chunkSize: 2000,
+    keyFrameInterval: 45,
+    pxPerMod: 4,
+    bitrateScale: 1.0,
+  },
+  {
+    id: makeKey("compressed-media", "video-file", "high-quality"),
+    name: "Studio Media Master",
+    tagline: "Zero-bleed B&W 2x2 Clarity, EC Level M, H.264 High, and high bitrate for rock-solid recovery.",
+    category: "compressed-media",
+    transferMethod: "video-file",
+    priority: "high-quality",
+    compression: "none",
+    colorMode: "bw",
+    gridSize: 2,
+    sizeMode: "clarity",
+    ecLevel: "M",
+    codecPreference: "h264",
+    fps: 10,
+    redundancyPct: 15,
+    chunkSize: 1600,
+    keyFrameInterval: 15,
+    pxPerMod: 5,
+    bitrateScale: 1.45,
+  },
+  {
+    id: makeKey("compressed-media", "screen-scan", "smallest"),
+    name: "Compact Media Screen",
+    tagline: "Raw passthrough + RGB 3x 2x2 + 20% LT parity keeps screen-scan videos compact.",
+    category: "compressed-media",
+    transferMethod: "screen-scan",
+    priority: "smallest",
+    compression: "none",
+    colorMode: "rgb",
+    gridSize: 2,
+    sizeMode: "compact",
+    ecLevel: "L",
+    codecPreference: "vp9",
+    fps: 10,
+    redundancyPct: 20,
+    chunkSize: 2000,
+    keyFrameInterval: 30,
+    pxPerMod: 4,
+    bitrateScale: 0.9,
+  },
+  {
+    id: makeKey("compressed-media", "screen-scan", "balanced"),
+    name: "Smooth Media Screen",
+    tagline: "Clarity RGB 3x 2x2 at 8 FPS with 25% LT parity for reliable split-screen scanning.",
+    category: "compressed-media",
+    transferMethod: "screen-scan",
+    priority: "balanced",
+    compression: "none",
+    colorMode: "rgb",
+    gridSize: 2,
+    sizeMode: "clarity",
+    ecLevel: "L",
+    codecPreference: "h264",
+    fps: 8,
+    redundancyPct: 25,
+    chunkSize: 1600,
+    keyFrameInterval: 20,
+    pxPerMod: 4,
+    bitrateScale: 1.15,
+  },
+  {
+    id: makeKey("compressed-media", "screen-scan", "high-quality"),
+    name: "Broadcast-Grade Screen",
+    tagline: "Razor-sharp B&W 2x2 Clarity, EC Level M, 6 FPS, and 30% LT parity for maximum scan accuracy.",
+    category: "compressed-media",
+    transferMethod: "screen-scan",
+    priority: "high-quality",
+    compression: "none",
+    colorMode: "bw",
+    gridSize: 2,
+    sizeMode: "clarity",
+    ecLevel: "M",
+    codecPreference: "h264",
+    fps: 6,
+    redundancyPct: 30,
+    chunkSize: 1400,
+    keyFrameInterval: 15,
+    pxPerMod: 5,
+    bitrateScale: 1.5,
+  },
+  {
+    id: makeKey("compressed-media", "camera-scan", "smallest"),
+    name: "Quick Media Camera",
+    tagline: "Compact 1x1 B&W stream with high density to keep camera scan time short.",
+    category: "compressed-media",
+    transferMethod: "camera-scan",
+    priority: "smallest",
+    compression: "none",
+    colorMode: "bw",
+    gridSize: 1,
+    sizeMode: "compact",
+    ecLevel: "L",
+    codecPreference: "h264",
+    fps: 8,
+    redundancyPct: 20,
+    chunkSize: 1600,
+    keyFrameInterval: 20,
+    pxPerMod: 4,
+    bitrateScale: 0.9,
+  },
+  {
+    id: makeKey("compressed-media", "camera-scan", "balanced"),
+    name: "Steady Media Camera",
+    tagline: "Clean 1x1 B&W Clarity with EC Level M and 6 FPS for handheld phone scanning.",
+    category: "compressed-media",
+    transferMethod: "camera-scan",
+    priority: "balanced",
+    compression: "none",
+    colorMode: "bw",
+    gridSize: 1,
+    sizeMode: "clarity",
+    ecLevel: "M",
+    codecPreference: "h264",
+    fps: 6,
+    redundancyPct: 25,
+    chunkSize: 1100,
+    keyFrameInterval: 15,
+    pxPerMod: 5,
+    bitrateScale: 1.15,
+  },
+  {
+    id: makeKey("compressed-media", "camera-scan", "high-quality"),
+    name: "Rugged Optical Camera",
+    tagline: "Thick 6px modules, EC Level Q, slow 4 FPS, and 35% LT parity for difficult lighting.",
+    category: "compressed-media",
+    transferMethod: "camera-scan",
+    priority: "high-quality",
+    compression: "none",
+    colorMode: "bw",
+    gridSize: 1,
+    sizeMode: "clarity",
+    ecLevel: "Q",
+    codecPreference: "h264",
+    fps: 4,
+    redundancyPct: 35,
+    chunkSize: 800,
+    keyFrameInterval: 10,
+    pxPerMod: 6,
+    bitrateScale: 1.5,
+  },
+
+  // =========================================================================
+  // 3. BINARIES, APPS & UNKNOWN FILES (EXE, DLL, SQLITE, WASM, ISO, BIN)
+  // =========================================================================
+  {
+    id: makeKey("binary-app", "video-file", "smallest"),
+    name: "Minimal Binary Capsule",
+    tagline: "Adaptive Level-9 Deflate + AV1/VP9 + RGB 3x 2x2 for minimum video footprint.",
+    category: "binary-app",
+    transferMethod: "video-file",
+    priority: "smallest",
+    compression: "max",
+    colorMode: "rgb",
+    gridSize: 2,
+    sizeMode: "compact",
+    ecLevel: "L",
+    codecPreference: "av1",
+    fps: 15,
+    redundancyPct: 5,
+    chunkSize: 2200,
+    keyFrameInterval: 90,
+    pxPerMod: 4,
+    bitrateScale: 0.8,
+  },
+  {
+    id: makeKey("binary-app", "video-file", "balanced"),
+    name: "Standard Binary Transfer",
+    tagline: "Fast Deflate + RGB 3x 2x2 + VP9/H.264 balancing render speed and small video size.",
+    category: "binary-app",
+    transferMethod: "video-file",
+    priority: "balanced",
+    compression: "fast",
+    colorMode: "rgb",
+    gridSize: 2,
+    sizeMode: "compact",
+    ecLevel: "L",
+    codecPreference: "vp9",
+    fps: 12,
+    redundancyPct: 10,
+    chunkSize: 1800,
+    keyFrameInterval: 45,
+    pxPerMod: 4,
+    bitrateScale: 1.0,
+  },
+  {
+    id: makeKey("binary-app", "video-file", "high-quality"),
+    name: "Precision Binary Master",
+    tagline: "Zero color-channel bleed (B&W 2x2 Clarity), EC Level M, H.264 High, and 15% LT parity.",
+    category: "binary-app",
+    transferMethod: "video-file",
+    priority: "high-quality",
+    compression: "fast",
+    colorMode: "bw",
+    gridSize: 2,
+    sizeMode: "clarity",
+    ecLevel: "M",
+    codecPreference: "h264",
+    fps: 10,
+    redundancyPct: 15,
+    chunkSize: 1400,
+    keyFrameInterval: 15,
+    pxPerMod: 5,
+    bitrateScale: 1.45,
+  },
+  {
+    id: makeKey("binary-app", "screen-scan", "smallest"),
+    name: "Compact Binary Screen",
+    tagline: "Adaptive Deflate + RGB 3x 2x2 + 20% LT parity tuned for compact screen-scanned playback.",
+    category: "binary-app",
+    transferMethod: "screen-scan",
+    priority: "smallest",
+    compression: "max",
+    colorMode: "rgb",
+    gridSize: 2,
+    sizeMode: "compact",
+    ecLevel: "L",
+    codecPreference: "vp9",
+    fps: 10,
+    redundancyPct: 20,
+    chunkSize: 1800,
+    keyFrameInterval: 30,
+    pxPerMod: 4,
+    bitrateScale: 0.9,
+  },
+  {
+    id: makeKey("binary-app", "screen-scan", "balanced"),
+    name: "Reliable Binary Screen",
+    tagline: "Fast Deflate + Clarity RGB 3x 2x2 at 8 FPS with 25% LT fountain parity.",
+    category: "binary-app",
+    transferMethod: "screen-scan",
+    priority: "balanced",
+    compression: "fast",
+    colorMode: "rgb",
+    gridSize: 2,
+    sizeMode: "clarity",
+    ecLevel: "L",
+    codecPreference: "h264",
+    fps: 8,
+    redundancyPct: 25,
+    chunkSize: 1600,
+    keyFrameInterval: 20,
+    pxPerMod: 4,
+    bitrateScale: 1.15,
+  },
+  {
+    id: makeKey("binary-app", "screen-scan", "high-quality"),
+    name: "High-Integrity Binary Screen",
+    tagline: "High-contrast B&W 2x2 Clarity, EC Level M, 6 FPS, and 30% LT parity for flawless capture.",
+    category: "binary-app",
+    transferMethod: "screen-scan",
+    priority: "high-quality",
+    compression: "fast",
+    colorMode: "bw",
+    gridSize: 2,
+    sizeMode: "clarity",
+    ecLevel: "M",
+    codecPreference: "h264",
+    fps: 6,
+    redundancyPct: 30,
+    chunkSize: 1200,
+    keyFrameInterval: 15,
+    pxPerMod: 5,
+    bitrateScale: 1.5,
+  },
+  {
+    id: makeKey("binary-app", "camera-scan", "smallest"),
+    name: "Fast Binary Camera",
+    tagline: "Adaptive Level-9 Deflate + compact 1x1 B&W frames for quick optical scanning.",
+    category: "binary-app",
+    transferMethod: "camera-scan",
+    priority: "smallest",
+    compression: "max",
+    colorMode: "bw",
+    gridSize: 1,
+    sizeMode: "compact",
+    ecLevel: "L",
+    codecPreference: "h264",
+    fps: 8,
+    redundancyPct: 20,
+    chunkSize: 1400,
+    keyFrameInterval: 20,
+    pxPerMod: 4,
+    bitrateScale: 0.9,
+  },
+  {
+    id: makeKey("binary-app", "camera-scan", "balanced"),
+    name: "Safe Binary Camera",
+    tagline: "Balanced 1x1 B&W Clarity with EC Level M and 25% LT parity for handheld cameras.",
+    category: "binary-app",
+    transferMethod: "camera-scan",
+    priority: "balanced",
+    compression: "fast",
+    colorMode: "bw",
+    gridSize: 1,
+    sizeMode: "clarity",
+    ecLevel: "M",
+    codecPreference: "h264",
+    fps: 6,
+    redundancyPct: 25,
+    chunkSize: 1000,
+    keyFrameInterval: 15,
+    pxPerMod: 5,
+    bitrateScale: 1.15,
+  },
+  {
+    id: makeKey("binary-app", "camera-scan", "high-quality"),
+    name: "Fortress Optical Camera",
+    tagline: "Maximum resilience: 6px modules, EC Level Q, 4 FPS, and 35% LT parity.",
+    category: "binary-app",
+    transferMethod: "camera-scan",
+    priority: "high-quality",
+    compression: "fast",
+    colorMode: "bw",
+    gridSize: 1,
+    sizeMode: "clarity",
+    ecLevel: "Q",
+    codecPreference: "h264",
+    fps: 4,
+    redundancyPct: 35,
+    chunkSize: 700,
+    keyFrameInterval: 10,
+    pxPerMod: 6,
+    bitrateScale: 1.5,
+  },
+];
+
+const PRESET_MAP = new Map<string, EncodingPreset>(
+  ALL_PRESETS.map((preset) => [preset.id, preset])
+);
+
+export function getAllPresets(): EncodingPreset[] {
+  return ALL_PRESETS;
+}
+
+export function resolveEncodingPreset(
+  category: FileCategory,
+  transferMethod: TransferMethod,
+  priority: EncodingPriority
+): EncodingPreset {
+  const found = PRESET_MAP.get(makeKey(category, transferMethod, priority));
+  return found ?? ALL_PRESETS[0];
+}
